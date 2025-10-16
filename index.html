@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postinks – Transparent Photo Sharing</title>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; 
+      background: #f8f9fa; 
+      margin: 0; 
+      padding: 0; 
+    }
+    header { 
+      background: #111; 
+      color: white; 
+      text-align: center; 
+      padding: 15px; 
+    }
+    header a {
+      color: white;
+      text-decoration: none;
+      margin: 0 10px;
+      font-size: 14px;
+    }
+    header a:hover {
+      text-decoration: underline;
+    }
+    button { 
+      background: #007bff; 
+      color: white; 
+      border: none; 
+      padding: 8px 12px; 
+      border-radius: 4px; 
+      margin: 5px; 
+      cursor: pointer; 
+    }
+    button:hover { 
+      background: #0056b3; 
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .container { 
+      max-width: 650px; 
+      margin: 20px auto; 
+      background: white; 
+      padding: 20px; 
+      border-radius: 8px; 
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+    }
+    .hero {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .hero h2 {
+      margin: 0 0 15px 0;
+      font-size: 32px;
+    }
+    .hero p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+    .hero button {
+      font-size: 16px;
+      padding: 12px 24px;
+      margin-top: 15px;
+    }
+    input, textarea { 
+      width: calc(100% - 22px);
+      padding: 10px; 
+      margin: 8px 0; 
+      border-radius: 4px; 
+      border: 1px solid #ccc; 
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    img { 
+      width: 100%; 
+      border-radius: 6px; 
+      margin-top: 10px; 
+    }
+    .photo-card { 
+      border-bottom: 1px solid #eee; 
+      padding-bottom: 15px; 
+      margin-bottom: 20px; 
+    }
+    .photo-card:last-child {
+      border-bottom: none;
+    }
+    .timestamp {
+      font-size: 12px;
+      color: #666;
+      margin-top: 10px;
+      padding: 8px;
+      background: #f0f0f0;
+      border-radius: 4px;
+    }
+    .timestamp strong {
+      color: #000;
+    }
+    .transparency-box {
+      background: #f5f5f5;
+      padding: 15px;
+      margin: 15px 0;
+      border-left: 4px solid #007bff;
+      border-radius: 4px;
+    }
+    .transparency-box h4 {
+      margin-top: 0;
+      color: #007bff;
+    }
+    #auth, #upload, #myUploads, #dashboard, #transparency { 
+      display: none; 
+    }
+    .order-toggle {
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 4px;
+    }
+    .order-toggle label {
+      margin-right: 15px;
+      cursor: pointer;
+    }
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      display: none;
+    }
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Postinks</h1>
+  <div style="margin: 10px 0;">
+    <a href="#" id="homeLink">Home</a>
+    <a href="#" id="transparencyLink">Our Transparency Promise</a>
+  </div>
+  <div id="authButtons">
+    <button id="signInBtn">Sign In</button>
+    <button id="signUpBtn">Sign Up</button>
+    <button id="signOutBtn" style="display:none;">Sign Out</button>
+    <button id="exportBtn" style="display:none;">📦 Export My Data</button>
+    <button id="dashboardBtn" style="display:none;">⚙️ Dashboard</button>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<div class="container hero" id="heroSection">
+  <h2>Your Photos. Your Timeline. No Algorithms.</h2>
+  <p>
+    The only photo platform with <strong>permanent, unchangeable timestamps</strong>.<br>
+    Share photos that stay in the exact order you posted them.
+  </p>
+  <div style="margin-top: 20px;">
+    ✓ Immutable timestamps &nbsp;&nbsp;
+    ✓ Export your data anytime &nbsp;&nbsp;
+    ✓ True chronological order
+  </div>
+  <button onclick="document.getElementById('signUpBtn').click()">
+    Get Started Free
+  </button>
+</div>
+
+<!-- Auth Section -->
+<div id="auth" class="container">
+  <h3 id="authTitle">Sign In or Sign Up</h3>
+  <div class="error-message" id="authError"></div>
+  <div class="success-message" id="authSuccess"></div>
+  <input type="email" id="email" placeholder="Email" />
+  <input type="password" id="password" placeholder="Password (minimum 6 characters)" />
+  <button id="loginAction">Continue</button>
+  <button onclick="hideAuth()">Cancel</button>
+</div>
+
+<!-- Upload Section -->
+<div id="upload" class="container">
+  <h3>Upload Photo</h3>
+  <div class="success-message" id="uploadSuccess"></div>
+  <div class="error-message" id="uploadError"></div>
+  <input type="file" id="photoFile" accept="image/*" />
+  <textarea id="description" placeholder="Write a short description (optional)..."></textarea>
+  <button id="uploadBtn">Upload Photo</button>
+</div>
+
+<!-- Photo Feed -->
+<div id="feed" class="container">
+  <h3>Latest Photos</h3>
+  <div class="order-toggle">
+    <label>
+      <input type="radio" name="order" value="desc" checked onchange="loadFeed()"> 
+      Newest First
+    </label>
+    <label>
+      <input type="radio" name="order" value="asc" onchange="loadFeed()"> 
+      Oldest First (True Chronological)
+    </label>
+  </div>
+  <div id="photoFeed"></div>
+</div>
+
+<!-- My Uploads -->
+<div id="myUploads" class="container">
+  <h3>My Uploads</h3>
+  <div id="userPhotos"></div>
+</div>
+
+<!-- Founder Dashboard -->
+<div id="dashboard" class="container">
+  <h3>⚙️ Founder Dashboard</h3>
+  <p>This section is private — only you can access.</p>
+  <div id="reportsSection">
+    <h4>Reported Photos</h4>
+    <div id="reportedList"></div>
+  </div>
+</div>
+
+<!-- Transparency Page -->
+<div id="transparency" class="container">
+  <h3>🔒 Our Transparency Commitment</h3>
+  
+  <div class="transparency-box">
+    <h4>📅 Immutable Timestamps</h4>
+    <p>Every photo you upload gets a permanent timestamp that <strong>can NEVER be changed</strong>. This guarantees your photos stay in true chronological order - no algorithms, no reordering, no manipulation.</p>
+    <p><strong>Technical detail:</strong> Timestamps are stored in ISO 8601 format in our database and are never updated after initial upload.</p>
+  </div>
+  
+  <div class="transparency-box">
+    <h4>📦 Complete Data Ownership</h4>
+    <p>Your photos, your data, your control. You can export ALL your data at any time with one click. No waiting periods, no restrictions, no questions asked.</p>
+    <p><strong>What you get:</strong> A JSON file containing all photos, captions, timestamps, and metadata.</p>
+  </div>
+  
+  <div class="transparency-box">
+    <h4>👁️ Chronological Display</h4>
+    <p>We display photos in strict chronological order based on upload time. No algorithmic ranking, no "engagement optimization", no hidden sorting.</p>
+    <p><strong>What you see is what you get:</strong> Most recent uploads first (or oldest first - your choice).</p>
+  </div>
+  
+  <div class="transparency-box">
+    <h4>🚫 Transparent Moderation</h4>
+    <p>We only remove content that is illegal or violates our clear terms of service. If we ever remove content, we explain why publicly (without revealing user personal details).</p>
+    <p><strong>Our commitment:</strong> Transparency over arbitrary moderation.</p>
+  </div>
+  
+  <h4>What We Store</h4>
+  <ul>
+    <li>Your email (for login)</li>
+    <li>Your photos (in secure storage)</li>
+    <li>Upload timestamps (immutable)</li>
+    <li>Captions (if you add them)</li>
+  </ul>
+  
+  <h4>What We DON'T Do</h4>
+  <ul>
+    <li>❌ Sell your data</li>
+    <li>❌ Track you across the web</li>
+    <li>❌ Use your photos for AI training</li>
+    <li>❌ Reorder your timeline algorithmically</li>
+    <li>❌ Show you ads</li>
+  </ul>
+  
+  <h4>Questions?</h4>
+  <p>Contact us: craigthebest12344555@gmail.com</p>
+  
+  <button onclick="hideTransparency()">Close</button>
+</div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  
+  // ⚠️ REPLACE THESE WITH YOUR ACTUAL VALUES
+  const SUPABASE_URL = "https://ebzzsmtvojtsimrrxwed.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVienpzbXR2b2p0c2ltcnJ4d2VkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAzOTExMTksImV4cCI6MjA3NTk2NzExOX0.R0hjHhNkT742eIW-C1F6tz5o_nFNFTsYdB91gp1SP5Q";
+  const FOUNDER_EMAIL = "djillaliboukerche@outlook.com"; // only you can access dashboard
+  
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+  let currentUser = null;
+
+  // DOM Elements
+  const authDiv = document.getElementById("auth");
+  const uploadDiv = document.getElementById("upload");
+  const myUploadsDiv = document.getElementById("myUploads");
+  const feedDiv = document.getElementById("feed");
+  const dashboardDiv = document.getElementById("dashboard");
+  const transparencyDiv = document.getElementById("transparency");
+  const heroSection = document.getElementById("heroSection");
+  const photoFeed = document.getElementById("photoFeed");
+  const userPhotos = document.getElementById("userPhotos");
+  const reportedList = document.getElementById("reportedList");
+
+  // Helper Functions
+  function showMessage(elementId, message, duration = 3000) {
+    const el = document.getElementById(elementId);
+    el.textContent = message;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, duration);
+  }
+
+  function hideAuth() {
+    authDiv.style.display = "none";
+    heroSection.style.display = "block";
+  }
+
+  window.hideTransparency = function() {
+    transparencyDiv.style.display = "none";
+    feedDiv.style.display = "block";
+  }
+
+  // Navigation
+  document.getElementById("transparencyLink").onclick = (e) => {
+    e.preventDefault();
+    heroSection.style.display = "none";
+    authDiv.style.display = "none";
+    uploadDiv.style.display = "none";
+    myUploadsDiv.style.display = "none";
+    feedDiv.style.display = "none";
+    dashboardDiv.style.display = "none";
+    transparencyDiv.style.display = "block";
+    transparencyDiv.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  document.getElementById("homeLink").onclick = (e) => {
+    e.preventDefault();
+    transparencyDiv.style.display = "none";
+    dashboardDiv.style.display = "none";
+    feedDiv.style.display = "block";
+    if (currentUser) {
+      heroSection.style.display = "none";
+      uploadDiv.style.display = "block";
+      myUploadsDiv.style.display = "block";
+    } else {
+      heroSection.style.display = "block";
+    }
+  };
+
+  // Auth Buttons
+  document.getElementById("signUpBtn").onclick = () => showAuth("signup");
+  document.getElementById("signInBtn").onclick = () => showAuth("signin");
+  
+  document.getElementById("signOutBtn").onclick = async () => {
+    await supabase.auth.signOut();
+    location.reload();
+  };
+
+  function showAuth(mode) {
+    heroSection.style.display = "none";
+    authDiv.style.display = "block";
+    document.getElementById("authTitle").textContent = mode === "signup" ? "Sign Up" : "Sign In";
+    
+    document.getElementById("loginAction").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      
+      if (!email || !password) {
+        showMessage("authError", "Please fill in all fields");
+        return;
+      }
+      
+      if (password.length < 6) {
+        showMessage("authError", "Password must be at least 6 characters");
+        return;
+      }
+
+      try {
+        let result;
+        if (mode === "signup") {
+          result = await supabase.auth.signUp({ email, password });
+          if (!result.error) {
+            showMessage("authSuccess", "Account created! Check your email to confirm.");
+            setTimeout(() => location.reload(), 2000);
+          }
+        } else {
+          result = await supabase.auth.signInWithPassword({ email, password });
+          if (!result.error) {
+            location.reload();
+          }
+        }
+        
+        if (result.error) {
+          showMessage("authError", result.error.message);
+        }
+      } catch (error) {
+        showMessage("authError", "An error occurred. Please try again.");
+      }
+    };
+  }
+
+  // Load User
+  async function loadUser() {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      currentUser = data.user;
+      document.getElementById("signInBtn").style.display = "none";
+      document.getElementById("signUpBtn").style.display = "none";
+      document.getElementById("signOutBtn").style.display = "inline-block";
+      document.getElementById("exportBtn").style.display = "inline-block";
+      heroSection.style.display = "none";
+      authDiv.style.display = "none";
+      uploadDiv.style.display = "block";
+      myUploadsDiv.style.display = "block";
+      
+      if (currentUser.email === FOUNDER_EMAIL) {
+        document.getElementById("dashboardBtn").style.display = "inline-block";
+      }
+      
+      loadFeed();
+      loadUserUploads();
+    } else {
+      loadFeed();
+    }
+  }
+
+  // Load Feed
+  window.loadFeed = async function() {
+    const order = document.querySelector('input[name="order"]:checked')?.value || 'desc';
+    const ascending = order === 'asc';
+    
+    const { data, error } = await supabase
+      .from("photos")
+      .select("*")
+      .order("created_at", { ascending });
+    
+    if (error) {
+      photoFeed.innerHTML = '<p>Error loading photos</p>';
+      return;
+    }
+    
+    if (data.length === 0) {
+      photoFeed.innerHTML = '<p style="text-align:center; color:#666;">No photos yet. Be the first to upload!</p>';
+      return;
+    }
+    
+    photoFeed.innerHTML = data.map(p => `
+      <div class="photo-card">
+        <img src="${p.image_url}" alt="Photo" />
+        <p>${p.description || '<em>No description</em>'}</p>
+        <div class="timestamp">
+          📅 Uploaded: <strong>${new Date(p.created_at).toLocaleString()}</strong>
+          <br><small>🔒 Permanent timestamp - cannot be changed</small>
+        </div>
+        ${currentUser ? `<button onclick="reportPhoto('${p.id}')">⚠️ Report</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // Load User Uploads
+  async function loadUserUploads() {
+    if (!currentUser) return;
+    
+    const { data, error } = await supabase
+      .from("photos")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+    
+    if (error) {
+      userPhotos.innerHTML = '<p>Error loading your photos</p>';
+      return;
+    }
+    
+    if (data.length === 0) {
+      userPhotos.innerHTML = '<p style="text-align:center; color:#666;">You haven\'t uploaded any photos yet.</p>';
+      return;
+    }
+    
+    userPhotos.innerHTML = data.map(p => `
+      <div class="photo-card">
+        <img src="${p.image_url}" alt="Your photo" />
+        <p>${p.description || '<em>No description</em>'}</p>
+        <div class="timestamp">
+          📅 Uploaded: <strong>${new Date(p.created_at).toLocaleString()}</strong>
+          <br><small>🔒 Permanent timestamp</small>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Upload Photo
+  document.getElementById("uploadBtn").onclick = async () => {
+    const file = document.getElementById("photoFile").files[0];
+    const btn = document.getElementById("uploadBtn");
+    
+    if (!file) {
+      showMessage("uploadError", "Please choose a photo first");
+      return;
+    }
+    
+    // Basic validation
+    if (!file.type.startsWith('image/')) {
+      showMessage("uploadError", "Please upload an image file");
+      return;
+    }
+    
+    if (file.size > 10 * 1024 * 1024) { // 10MB limit
+      showMessage("uploadError", "File too large. Maximum size is 10MB");
+      return;
+    }
+    
+    btn.disabled = true;
+    btn.textContent = "Uploading...";
+    
+    try {
+      // Upload to storage
+      const fileName = `${Date.now()}_${file.name}`;
+      const { data: upload, error: uploadError } = await supabase.storage
+        .from("photos")
+        .upload(`public/${fileName}`, file);
+      
+      if (uploadError) throw uploadError;
+      
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('photos')
+        .getPublicUrl(upload.path);
+      
+      // Insert into database
+      const description = document.getElementById("description").value.trim();
+      const { error: insertError } = await supabase.from("photos").insert([{ 
+        user_id: currentUser.id, 
+        description, 
+        image_url: publicUrl,
+        created_at: new Date().toISOString() // Explicit immutable timestamp
+      }]);
+      
+      if (insertError) throw insertError;
+      
+      // Success
+      showMessage("uploadSuccess", "✅ Photo uploaded successfully!");
+      document.getElementById("description").value = "";
+      document.getElementById("photoFile").value = "";
+      
+      // Reload feeds
+      await loadFeed();
+      await loadUserUploads();
+      
+    } catch (error) {
+      console.error('Upload error:', error);
+      showMessage("uploadError", "❌ Upload failed: " + error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Upload Photo";
+    }
+  };
+
+  // Report Photo
+  window.reportPhoto = async function(photoId) {
+    if (!currentUser) {
+      alert("Please sign in to report photos");
+      return;
+    }
+    
+    if (!confirm("Are you sure you want to report this photo?")) return;
+    
+    try {
+      const { error } = await supabase.from("reports").insert([{ 
+        photo_id: photoId, 
+        user_id: currentUser.id 
+      }]);
+      
+      if (error) throw error;
+      alert("✅ Photo reported successfully. We'll review it.");
+    } catch (error) {
+      alert("Error reporting photo: " + error.message);
+    }
+  };
+
+  // Export Data
+  document.getElementById("exportBtn").onclick = async () => {
+    if (!currentUser) return;
+    
+    const btn = document.getElementById("exportBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Preparing...";
+    
+    try {
+      // Get all user's photos
+      const { data: photos, error } = await supabase
+        .from("photos")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+      
+      if (error) throw error;
+      
+      // Create export data
+      const exportData = {
+        exported_at: new Date().toISOString(),
+        user: {
+          email: currentUser.email,
+          id: currentUser.id
+        },
+        total_photos: photos.length,
+        photos: photos.map(p => ({
+          uploaded_at: p.created_at,
+          description: p.description,
+          image_url: p.image_url,
+          id: p.id
+        })),
+        note: "This is your complete data export from ChronoShare. All timestamps are immutable and verifiable."
+      };
+      
+      // Download as JSON
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chronoshare-export-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      btn.textContent = "✅ Exported!";
+      setTimeout(() => {
+        btn.textContent = "📦 Export My Data";
+        btn.disabled = false;
+      }, 2000);
+      
+    } catch (error) {
+      alert("Export failed: " + error.message);
+      btn.textContent = "📦 Export My Data";
+      btn.disabled = false;
+    }
+  };
+
+  // Founder Dashboard
+  document.getElementById("dashboardBtn").onclick = async () => {
+    if (currentUser.email !== FOUNDER_EMAIL) {
+      alert("Access denied");
+      return;
+    }
+    
+    heroSection.style.display = "none";
+    feedDiv.style.display = "none";
+    uploadDiv.style.display = "none";
+    myUploadsDiv.style.display = "none";
+    transparencyDiv.style.display = "none";
+    dashboardDiv.style.display = "block";
+    
+    try {
+      const { data, error } = await supabase
+        .from("reports")
+        .select("*, photos(image_url, description, created_at)");
+      
+      if (error) throw error;
+      
+      if (data.length === 0) {
+        reportedList.innerHTML = '<p>No reported photos yet.</p>';
+        return;
+      }
+      
+      reportedList.innerHTML = data.map(r => `
+        <div class="photo-card">
+          <img src="${r.photos.image_url}" alt="Reported photo" />
+          <p>${r.photos.description || '<em>No description</em>'}</p>
+          <small style="color:#666;">
+            Photo uploaded: ${new Date(r.photos.created_at).toLocaleString()}<br>
+            Reported: ${new Date(r.created_at).toLocaleString()}
+          </small>
+        </div>
+      `).join('');
+    } catch (error) {
+      reportedList.innerHTML = '<p>Error loading reports: ' + error.message + '</p>';
+    }
+  };
+
+  // Initialize
+  loadUser();
+</script>
+
+</body>
+</html>
